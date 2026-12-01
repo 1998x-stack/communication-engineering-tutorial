@@ -301,14 +301,14 @@ legend('16QAM @ TDL-A');</code></pre>
             <li><strong>输出指标</strong>：小区平均吞吐量、小区边缘吞吐量(5% CDF点)、频谱效率</li>
         </ul>
 
-        <p>系统级仿真的计算量非常大——一次完整的19小区×3扇区×30 UE的蒙特卡洛仿真，在普通PC上跑几万个子帧需要数小时。因此实际工程中通常会使用<strong>Parallel Computing Toolbox</strong>做并行加速，或者使用<strong>降精度方法</strong>（比如用SINR查找表替代完整的链路级仿真）来平衡精度和速度。</p>
+        <p>系统级仿真的计算量非常大：一次多小区×多扇区×几十个 UE 的蒙特卡洛仿真，需要跑成千上万个子帧，单机耗时往往以小时计（具体时长完全取决于机器与配置，本页不引用实测数字）。因此实际工程中通常会使用<strong>Parallel Computing Toolbox</strong>做并行加速，或者使用<strong>降精度方法</strong>（比如用SINR查找表替代完整的链路级仿真）来平衡精度和速度。</p>
 
         <h2>23.5 Wireless Testbench：SDR硬件在环仿真</h2>
 
         <p>MATLAB的<strong>Wireless Testbench</strong>提供了一个"软硬结合"的能力——你可以把MATLAB上开发的NR波形通过SDR硬件（如USRP、ADI ADALM-Pluto、Xilinx RFSoC）发射到真实空口中，再用另一台设备接收回来分析。这种称为<strong>硬件在环仿真(Hardware-in-the-Loop, HIL)</strong>的验证方式，是算法从仿真走向产品的重要中间步骤。</p>
 
         <div class="warning">
-            <p><strong>踩坑警告：</strong>我曾经在一次5G NR链路仿真中，把CP长度配错了。5G NR支持Normal CP和Extended CP两种模式——Normal CP每个时隙14个OFDM符号，Extended CP每个时隙12个符号，且Extended CP只用于60 kHz SCS。我误将30 kHz SCS配成了Extended CP，结果仿真出来的BER曲线在低SNR段完全对不上标准参考曲线。查了整整两天才发现：采样率推算、FFT窗口位置、资源元素映射全部跟着错位，子载波间串扰(ICI)直接把性能毁了。做仿真时，CP长度、FFT大小、采样率这三个参数必须严格对齐——每改动一个参数，必须同步检查另外两个。</p>
+            <p><strong>踩坑警告（教学示意）：</strong>设想一次 NR 链路仿真，有人把 CP 配置搞错了：平台按 30 kHz SCS 发送，却套用了 Extended CP 的帧结构假设。按 3GPP TS 38.211 的帧结构定义，Normal CP 每个时隙 14 个 OFDM 符号、Extended CP 每个时隙 12 个符号，且 Extended CP 只配给 60 kHz SCS。这种“SCS 与 CP 类型不匹配”的后果很具体：采样率推算、FFT 窗口位置、资源元素映射会一起错位，且子载波间串扰(ICI)会直接吃掉性能。所以做仿真时，CP 类型、FFT 大小、采样率这三个参数必须严格对齐——每改动一个参数，必须同步检查另外两个。</p>
         </div>
 
         <h2>23.6 MATLAB vs 其他仿真工具对比</h2>
